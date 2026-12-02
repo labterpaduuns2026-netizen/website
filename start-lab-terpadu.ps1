@@ -31,17 +31,23 @@ $lanIp = (Get-NetIPConfiguration |
     Select-Object -First 1)
 
 $tsIp = $null
+$tsDns = $null
 $tsExe = "C:\Program Files\Tailscale\tailscale.exe"
 if (Test-Path $tsExe) {
     $tsIp = (& $tsExe ip -4 2>$null | Select-Object -First 1)
+    try {
+        $tsDns = ((& $tsExe status --json 2>$null | ConvertFrom-Json).Self.DNSName).TrimEnd(".")
+    } catch { $tsDns = $null }
 }
 
 Write-Host ""
 Write-Host "  UPT Lab Terpadu - server aktif" -ForegroundColor Green
 Write-Host "  ------------------------------------------------"
+if ($tsDns) { Write-Host "  URL UTAMA    : https://$tsDns" -ForegroundColor Cyan }
 Write-Host "  Komputer ini : http://localhost:$Port"
-if ($lanIp) { Write-Host "  Jaringan LAN : http://${lanIp}:$Port" }
+if ($lanIp) { Write-Host "  LAN (statis) : http://${lanIp}:$Port" }
 if ($tsIp)  { Write-Host "  Tailscale    : http://${tsIp}:$Port" }
+if ($tsDns) { Write-Host "  Tailscale DNS: http://${tsDns}:$Port" }
 Write-Host "  ------------------------------------------------"
 Write-Host "  Login demo   : superadmin@lab.com / password"
 Write-Host "  Stop server  : stop-lab-terpadu.bat"

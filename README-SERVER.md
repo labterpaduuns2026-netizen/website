@@ -5,15 +5,53 @@ dan cara perangkat lain (HP, laptop, PC) mengaksesnya.
 
 ## Alamat Akses
 
-| Dari | URL |
+| Perangkat | URL |
 |---|---|
+| **URL utama (HTTPS, tanpa port, statis)** | **https://desktop-thpqaj7.taila8dac2.ts.net/** |
 | Komputer server ini | http://localhost:8000 |
-| Perangkat di Wi-Fi/jaringan yang sama | http://10.30.0.207:8000 |
-| Perangkat di Tailscale (bisa dari luar kantor) | http://100.74.40.103:8000 |
+| Cadangan di Wi-Fi kantor (IP statis) | http://10.30.0.207:8000 |
+| Cadangan IP Tailscale | http://100.74.40.103:8000 |
 
-> IP LAN (`10.30.0.207`) bisa berubah jika router memberikan IP baru.
-> Jalankan `start-lab-terpadu.bat` untuk melihat IP terbaru, atau minta admin
-> jaringan membuat DHCP reservation agar IP selalu sama.
+> **URL utama tidak punya komponen dinamis:** domainnya tetap
+> `desktop-thpqaj7.taila8dac2.ts.net`, memakai HTTPS port 443 (tanpa `:8000`),
+> dan disediakan gratis oleh Tailscale Serve.
+>
+> Syarat: perangkat yang membuka URL utama harus sudah install **Tailscale**
+> dan login dengan akun tailnet yang sama (`labterpadu.uns2026@`). Aplikasi
+> Tailscale gratis untuk Windows, Android, iOS, macOS, dan Linux.
+>
+> IP LAN `10.30.0.207` juga sudah statis (Manual), jadi bisa dipakai sebagai
+> cadangan tanpa Tailscale selama perangkat berada di Wi-Fi yang sama.
+>
+> Jika komputer dipindah ke jaringan/Wi-Fi lain, jalankan
+> `D:\lab-server\set-dhcp-ip.ps1` sebagai Administrator untuk kembali ke DHCP,
+> lalu `set-static-ip.ps1` (sesuaikan IP/gateway-nya) untuk jaringan baru.
+
+## URL HTTPS Statis (Tailscale Serve)
+
+URL utama disediakan oleh Tailscale Serve, bukan IP/port dinamis:
+
+- Domain tetap: `desktop-thpqaj7.taila8dac2.ts.net`
+- HTTPS port 443 implisit (tanpa `:8000`)
+- Gratis, sertifikat otomatis diperbarui
+- Hanya bisa dibuka perangkat yang login ke tailnet yang sama
+
+Perintah pengelolaan (jalankan di PowerShell):
+
+```powershell
+# Lihat status
+& "C:\Program Files\Tailscale\tailscale.exe" serve status
+
+# Aktifkan kembali jika pernah dimatikan
+& "C:\Program Files\Tailscale\tailscale.exe" serve --bg 8000
+
+# Matikan URL HTTPS
+& "C:\Program Files\Tailscale\tailscale.exe" serve --https=443 off
+```
+
+Jika ingin bisa dibuka **tanpa install Tailscale** (publik di internet),
+fitur yang dipakai adalah **Tailscale Funnel**. Itu belum diaktifkan karena
+aplikasi akan terbuka untuk umum; ganti dulu semua password akun demo.
 
 ## Akun Demo
 
@@ -98,9 +136,12 @@ opsi peningkatan:
 
 | Gejala | Solusi |
 |---|---|
-| Perangkat lain tidak bisa membuka | Pastikan satu jaringan, cek IP server, dan cek firewall port 8000 |
+| Perangkat lain tidak bisa membuka | Pastikan satu jaringan, buka `http://10.30.0.207:8000`, dan cek firewall port 8000 |
+| IP berubah sendiri | Pastikan masih `Manual` (statis). Cek dengan `Get-NetIPAddress -InterfaceAlias "Wi-Fi"`; jika perlu jalankan ulang `D:\lab-server\set-static-ip.ps1` sebagai Administrator |
 | Halaman error 500 | Cek `backend\storage\logs\laravel.log` |
 | Server tidak mau start | Jalankan `stop-lab-terpadu.bat` lalu start lagi; cek port 8000 tidak dipakai aplikasi lain |
+| URL HTTPS muncul 502 | Server Laravel sedang mati; jalankan `start-lab-terpadu.bat` |
+| URL HTTPS tidak resolve di HP | Pastikan Tailscale di HP aktif dan MagicDNS menyala; atau pakai IP Tailscale `http://100.74.40.103:8000` |
 | IP berubah | Lihat lagi output `start-lab-terpadu.bat` atau jalankan `ipconfig` |
 | Ingin reset data | Hapus `backend\database\database.sqlite`, lalu jalankan migrasi+seed (data lama hilang) |
 
