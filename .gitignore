@@ -1,0 +1,23 @@
+# --- Root dev artifacts ---
+node_modules/
+dev.log
+dev/
+
+# --- Office temp / generated files ---
+file/~$*
+file/berita_acara_revised.docx
+
+# --- Local env ---
+*.env.local
+.env
+.env.*
+!.env.example
+!*.env.example
+!frontend/.env.production
+!docker/backend/.env.docker
+
+# --- Secrets & local data (jangan di-push) ---
+ssh/
+*.log
+backend/database/database.sqlite
+backend/storage/logs/
