@@ -87,8 +87,6 @@ Route::middleware('api.token')->group(function () {
             ->middleware('permission:berita_acara_assign');
         Route::put('/berita-acara/{id}/assign-penyelia', [AdminController::class, 'assignPenyelia'])
             ->middleware('permission:berita_acara_verify');
-        Route::put('/berita-acara/{id}/assign-manager-teknis', [AdminController::class, 'assignManagerTeknis'])
-            ->middleware('permission:berita_acara_verify');
         Route::get('/payments', [AdminController::class, 'paymentIndex'])
             ->middleware('permission:payment_riwayat_semua');
         Route::put('/payments/{id}/confirm', [AdminController::class, 'confirmPayment'])
@@ -149,6 +147,8 @@ Route::middleware('api.token')->group(function () {
             ->middleware('permission:berita_acara_riwayat_semua,user_view');
         Route::get('/export/pesanan', [ExportController::class, 'pesanan'])
             ->middleware('permission:berita_acara_riwayat_semua');
+        Route::get('/export/pesanan-charts', [ExportController::class, 'pesananCharts'])
+            ->middleware('permission:berita_acara_riwayat_semua');
 
         Route::apiResource('/form-templates', FormTemplateController::class)
             ->middleware('permission:form_manage_berita_acara');
@@ -200,6 +200,9 @@ Route::middleware('api.token')->group(function () {
 
         // Rekap Analis — permission: hasil_pengujian_rekap
         Route::put('/berita-acara/{id}/rekap-analis', [AnalystController::class, 'storeRekapAnalis'])
+            ->middleware('permission:hasil_pengujian_rekap');
+
+        Route::get('/manager-teknis', [AnalystController::class, 'listManagerTeknis'])
             ->middleware('permission:hasil_pengujian_rekap');
 
         // Upload Akses file
